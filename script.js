@@ -12,7 +12,7 @@ let proximoId = 201
 async function listarTarefas(){
     try{
         // esperando a resposta da api
-        let resposta = await fetch(api + "?_limit=5")
+        let resposta = await fetch(api + "?_limit=3")
 
         // verificar se teve resposta
         if(!resposta.ok){
@@ -161,6 +161,51 @@ async function adicionarTarefa(evento) {
         console.log(erro)
     }
 
+}
+
+// PATCH/PUT = ATUALIZAR AS  INFORMAÇÕES. 
+// CONCLUIR A TAREFA OU REABRIR
+
+async function concluirTarefa(id){
+    let tarefa = tarefas.find(function(item){
+        return item.id == id
+    })
+
+    if(!tarefa) return
+
+    let novoStatus = !tarefa.completed
+
+    try{
+
+        // UTILIZAR O METODO PATCH apenas para as tarefas
+        // originais da API.
+
+        if(tarefa.apiID != null){
+
+            let respota = await fetch(
+                api + "/" + tarefa.apiId,
+                {
+                    method: "PATCH",
+
+                    headers:{
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        completed: novoStatus
+                    })
+                }
+            )
+            if(!resposta.ok){
+                alert("Erro ao atualizar")
+            }
+        }
+        tarefa.completed = novoStatus
+        mostrarTarefas()
+    }catch (erro){
+       alert("Erro ao atualizar tarefa")
+       console.log(erro) 
+    }
 }
 
 // INICIANDO A APLICAÇÃO
